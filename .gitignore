@@ -2,3 +2,15 @@
 .claude/
 *.secret*
 .env
+
+# iOS / Capacitor
+node_modules/
+www/
+ios/DerivedData/
+ios/App/Pods/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+.DS_Store
+*.xcuserstate
+xcuserdata/

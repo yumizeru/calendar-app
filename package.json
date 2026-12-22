@@ -1,0 +1,22 @@
+{
+  "name": "hibilog",
+  "version": "26.0.0",
+  "private": true,
+  "description": "ひびログ — 予定と習慣のカレンダー（Web / iOS）",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.mjs",
+    "ios-assets": "python3 scripts/make-ios-assets.py .",
+    "sync": "npm run copy-web && npm run ios-assets && npx cap sync ios",
+    "open:ios": "npm run sync && npx cap open ios",
+    "build:ios": "npm run sync && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath ios/DerivedData build"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.3"
+  }
+}
