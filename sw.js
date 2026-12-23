@@ -1,6 +1,6 @@
 // オフラインでも開けるようにファイルをキャッシュする
 // 更新するときは index.html の app-version と version.json も同じ番号にそろえる
-const VERSION = 'hibilog-v26';
+const VERSION = 'hibilog-v27';
 const SUPABASE_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
 const FILES = [
   './',
@@ -22,6 +22,8 @@ const FILES = [
   './tour.js',
   './help.js',
   './scriptable-widget.js',
+  './privacy.html',
+  './support.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

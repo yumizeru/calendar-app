@@ -729,3 +729,6 @@ html[data-tone="dark"] .wx-short .lo, html[data-tone="dark"] .wx-line .lo { colo
 .feed-ev-when { font-size: 1.05rem; font-weight: 600; }
 .feed-ev-from { display: flex; align-items: center; gap: 8px; }
 .feed-ev-from .dot { width: 12px; height: 12px; flex: none; }
+
+.legal-links { margin: 14px 0 0; }
+.legal-links a { color: var(--accent); }

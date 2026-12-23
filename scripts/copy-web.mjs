@@ -29,6 +29,8 @@ const files = [
   'tour.js',
   'help.js',
   'scriptable-widget.js',
+  'privacy.html',
+  'support.html',
   'manifest.webmanifest',
   'sw.js',
   'version.json',
@@ -43,6 +45,7 @@ mkdirSync(join(www, 'vendor'), { recursive: true });
 for (const f of files) cpSync(join(root, f), join(www, f));
 cpSync(join(root, 'icons'), join(www, 'icons'), { recursive: true });
 cpSync(join(root, 'native', 'ios-bridge.js'), join(www, 'ios-bridge.js'));
+cpSync(join(root, 'native', 'local-notify.js'), join(www, 'local-notify.js'));
 
 const vendorJs = join(www, 'vendor', 'supabase.js');
 try {
@@ -66,6 +69,7 @@ patch('index.html', html => {
       : '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>'
   );
   out = out.replace('<script src="icons.js"></script>', '<script src="ios-bridge.js"></script>\n  <script src="icons.js"></script>');
+  out = out.replace('<script src="push.js"></script>', '<script src="local-notify.js"></script>\n  <script src="push.js"></script>');
   out = out.replace(
     '<p class="muted">iPhoneのSafariでこのページを開き、共有ボタン（□に↑）→「ホーム画面に追加」でアプリのように使えます。通知を受け取るにも必要です。</p>',
     '<p class="muted">これは iPhone 用のひびログアプリです。ホーム画面のアイコンから開けます。ウィジェットは、これまでどおり Scriptable を使います。</p>'
@@ -78,15 +82,6 @@ for (const f of ['sync.js', 'shared.js', 'widget.js']) {
   patch(f, src => src.replace(appUrlRe, `const APP_URL = '${hosted}';`));
 }
 
-patch('push.js', src => src
-  .replace(
-    "const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;",
-    "const standalone = window.HIBILOG_NATIVE_IOS || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;"
-  )
-  .replace(
-    "'通知を使うには、Safariの共有ボタン →「ホーム画面に追加」で追加したアプリから開いてください（iOS 16.4以降）。'",
-    "'このiOSアプリでは、Webのプッシュ通知が使えないことがあります。その場合は、Safariでホーム画面に追加したひびログで通知をオンにしてください。'"
-  )
-);
+// 通知のネイティブ判定は push.js 側で HIBILOG_NATIVE_IOS を見る。Web 版のファイルは変えない。
 
 console.log('www/ に Web アプリをコピーしました');

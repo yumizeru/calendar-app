@@ -79,9 +79,58 @@ const Cloud = (() => {
     // この端末への通知も止める（ログアウト後に他人の予定が届かないように）
     // Push は push.js の const なので window からは見えない。typeof で確かめる
     if (typeof Push !== 'undefined') await Push.disable().catch(() => {});
+    const uid = session && session.user && session.user.id;
+    await client.auth.signOut().catch(() => {});
+    session = null;
+    clearSyncKeys(uid);
+  }
+
+  function clearSyncKeys(uid) {
+    try { localStorage.removeItem(LAST_SYNC_KEY); } catch {}
+    try { localStorage.removeItem('hibilog-auth'); } catch {}
+    try { if (uid) localStorage.removeItem('hibilog:shared:' + uid); } catch {}
+  }
+
+  function deleteError(status, body) {
+    const code = body && (body.error || body.message || body.msg);
+    if (status === 404 || status === 501 || /not found|requested function was not found/i.test(String(code || ''))) {
+      return 'アカウント削除のサーバー機能がまだ公開されていません。削除は完了していません。しばらくしてからもう一度お試しください。';
+    }
+    if (status === 401 || status === 403) return 'ログインの有効期限が切れました。もう一度ログインしてから削除してください。';
+    if (/fetch|network|failed to fetch/i.test(String(code || ''))) {
+      return 'アカウント削除のサーバーに接続できませんでした。機能がまだ公開されていないか、ネットにつながっていない可能性があります。削除は完了していません。';
+    }
+    return 'アカウントを削除できませんでした。削除は完了していません。' + (code ? '（' + code + '）' : '');
+  }
+
+  async function deleteAccount() {
+    if (!client || !session) throw new Error('ログインしていません');
+    const token = session.access_token;
+    const uid = session.user.id;
+    let res;
+    try {
+      res = await fetch(SUPABASE_URL + '/functions/v1/delete-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+          apikey: SUPABASE_KEY,
+        },
+        body: '{}',
+      });
+    } catch (err) {
+      throw new Error(deleteError(0, { error: err && err.message }));
+    }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.ok) throw new Error(deleteError(res.status, body));
+
+    if (typeof Push !== 'undefined') await Push.disable().catch(() => {});
+    if (window.LocalNotify) await LocalNotify.disable().catch(() => {});
     await client.auth.signOut().catch(() => {});
     session = null;
     try { localStorage.removeItem(LAST_SYNC_KEY); } catch {}
+    try { localStorage.removeItem('hibilog-auth'); } catch {}
+    try { localStorage.removeItem('hibilog:shared:' + uid); } catch {}
   }
 
   function friendlyError(err) {
@@ -326,12 +375,38 @@ const Cloud = (() => {
       renderAccount();
       App.toast('ログアウトしました');
     });
+    const delDlg = $('#deleteAccountDialog');
+    $('#deleteAccountBtn').addEventListener('click', () => {
+      $('#deleteAccountCheck').checked = false;
+      $('#deleteAccountConfirm').disabled = true;
+      delDlg.showModal();
+    });
+    $('#deleteAccountCheck').addEventListener('change', e => {
+      $('#deleteAccountConfirm').disabled = !e.target.checked;
+    });
+    $('#deleteAccountCancel').addEventListener('click', () => delDlg.close());
+    $('#deleteAccountForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!$('#deleteAccountCheck').checked) return;
+      const btn = $('#deleteAccountConfirm');
+      btn.disabled = true;
+      try {
+        await deleteAccount();
+        delDlg.close();
+        renderAccount();
+        App.toast('アカウントを削除しました。この端末の予定などのデータは残っています。');
+      } catch (err) {
+        App.toast(String((err && err.message) || err));
+      } finally {
+        btn.disabled = !$('#deleteAccountCheck').checked;
+      }
+    });
   }
 
   init();
   return {
     get client() { return client; },
     get session() { return session; },
-    sync, schedule, buildReminders,
+    sync, schedule, buildReminders, deleteAccount,
   };
 })();
