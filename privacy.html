@@ -9,17 +9,21 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
   <style>
-    body { padding: 20px 16px 40px; }
+    body {
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    }
     main.legal { max-width: 640px; margin: 0 auto; }
     h1 { font-size: 1.4rem; margin: 0 0 8px; }
     h2 { font-size: 1.1rem; margin: 1.4em 0 0.4em; }
     p, li { line-height: 1.7; }
     a { color: var(--accent); }
     .legal-nav { margin: 16px 0 0; }
+    .legal-back { margin: 0 0 12px; }
   </style>
 </head>
 <body>
   <main class="legal">
+    <p class="legal-back"><a href="./" id="legalBack">戻る</a></p>
     <h1>プライバシーポリシー</h1>
     <p class="muted">対象アプリ: Cairn（iOS）。Web版は「ひびログ」としても公開しています。</p>
     <p class="muted">公開ページ: <a href="https://yumizeru.github.io/calendar-app/privacy.html">https://yumizeru.github.io/calendar-app/privacy.html</a></p>
@@ -62,5 +66,10 @@
 
     <p class="legal-nav"><a href="./">アプリに戻る</a> / <a href="support.html">サポート</a></p>
   </main>
+  <script>
+    document.getElementById('legalBack').addEventListener('click', function (e) {
+      if (history.length > 1 && document.referrer) { e.preventDefault(); history.back(); }
+    });
+  </script>
 </body>
 </html>
