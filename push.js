@@ -2,6 +2,7 @@
 /* =====================================================================
  * リマインダー通知（Web Push）
  *  iPhone では「ホーム画面に追加」したアプリから開いたときだけ使える（iOS 16.4 以降）
+ *  iOS アプリ（Cairn）では Web Push ではなく、端末内のローカル通知を使う
  * ===================================================================== */
 const Push = (() => {
   // 公開鍵（秘密鍵は Supabase の Secrets にだけ置く）
@@ -9,10 +10,11 @@ const Push = (() => {
   const FUNCTION_URL = 'https://qfhtjrubmjuvabcmpzjn.supabase.co/functions/v1/send-reminders';
   const $ = s => document.querySelector(s);
 
-  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const nativeIOS = !!window.HIBILOG_NATIVE_IOS;
+  const supported = nativeIOS || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const standalone = nativeIOS || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
   const b64uToBytes = s => {
     const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4));
@@ -34,6 +36,11 @@ const Push = (() => {
   }
 
   async function enable() {
+    if (nativeIOS) {
+      if (!window.LocalNotify) throw new Error('unavailable');
+      await LocalNotify.enable();
+      return;
+    }
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') throw new Error('denied');
     const reg = await navigator.serviceWorker.ready;
@@ -45,6 +52,10 @@ const Push = (() => {
   }
 
   async function disable() {
+    if (nativeIOS) {
+      if (window.LocalNotify) await LocalNotify.disable();
+      return;
+    }
     const sub = await currentSub();
     if (!sub) return;
     if (Cloud.session) await Cloud.client.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
@@ -52,6 +63,11 @@ const Push = (() => {
   }
 
   async function test(kind) {
+    if (nativeIOS) {
+      if (!window.LocalNotify) throw new Error('unavailable');
+      await LocalNotify.test();
+      return;
+    }
     const res = await fetch(FUNCTION_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Cloud.session.access_token}` },
@@ -97,11 +113,40 @@ const Push = (() => {
       (pushOn ? '' : 'この端末で受け取るには、上の「通知をオンにする」を押してください。');
   }
 
+  async function renderNative(status, show) {
+    if (!window.LocalNotify || !LocalNotify.available) {
+      status.textContent = 'このアプリでは通知機能を読み込めませんでした。アプリを入れ直すか、しばらくしてから開き直してください。';
+      show(false, false, false);
+      return;
+    }
+    const perm = await LocalNotify.permission().catch(() => 'unavailable');
+    if (perm === 'denied') {
+      status.textContent = '通知が許可されていません。iPhoneの「設定」→「通知」→「Cairn」で許可してください。';
+      show(false, false, false);
+      return;
+    }
+    if (perm === 'unavailable') {
+      status.textContent = 'この端末では通知を使えません。';
+      show(false, false, false);
+      return;
+    }
+    if (LocalNotify.enabled && perm === 'granted') {
+      pushOn = true;
+      renderMorning();
+      status.textContent = 'この端末で通知オン。リマインダーを設定した予定や習慣の時刻に、端末の通知でお知らせします。';
+      show(false, true, true);
+      LocalNotify.reschedule().catch(() => {});
+    } else {
+      status.textContent = '通知はオフです。「通知をオンにする」を押すと、許可の確認が出ます。';
+      show(true, false, false);
+    }
+  }
+
   async function render() {
     const card = $('#pushCard');
     if (!card) return;
-    card.hidden = !Cloud.session;
-    if (!Cloud.session) return;
+    card.hidden = nativeIOS ? false : !Cloud.session;
+    if (!nativeIOS && !Cloud.session) return;
     pushOn = false;
     renderMorning();
     const status = $('#pushStatus');
@@ -111,6 +156,10 @@ const Push = (() => {
       const sum = $('#sumPush');
       if (sum) sum.textContent = off ? 'この端末でオン' : on ? 'オフ（タップしてオンにする）' : '使えません（くわしくはタップ）';
     };
+    if (nativeIOS) {
+      await renderNative(status, show);
+      return;
+    }
     if (!supported || (isIOS && !standalone)) {
       status.textContent = isIOS
         ? '通知を使うには、Safariの共有ボタン →「ホーム画面に追加」で追加したアプリから開いてください（iOS 16.4以降）。'
@@ -140,7 +189,10 @@ const Push = (() => {
 
   function friendly(err) {
     const m = String((err && err.message) || err);
-    if (m === 'denied') return '通知が許可されませんでした。';
+    if (m === 'denied') return nativeIOS
+      ? '通知が許可されませんでした。iPhoneの「設定」→「通知」→「Cairn」で許可できます。'
+      : '通知が許可されませんでした。';
+    if (m === 'unavailable') return 'このアプリでは通知機能を読み込めませんでした。';
     if (/登録がありません/.test(m)) return 'この端末の通知登録が見つかりません。一度オフにしてから、もう一度オンにしてください。';
     if (/fetch|network/i.test(m)) return 'ネットにつながっていないようです。';
     return 'エラー：' + m;
@@ -159,10 +211,12 @@ const Push = (() => {
     $('#mnTest').addEventListener('click', e => busy(e.currentTarget, () => test('morning'), '今日のまとめを送りました'));
     $('#mnOn').addEventListener('change', e => {
       setMorning({ on: e.target.checked });
+      if (nativeIOS && window.LocalNotify) LocalNotify.reschedule().catch(() => {});
       App.toast(e.target.checked ? `毎朝${$('#mnTime').value}ごろに、今日のまとめを届けます` : '毎朝のまとめをやめました');
     });
     $('#mnTime').addEventListener('change', e => {
       setMorning({ time: e.target.value });
+      if (nativeIOS && window.LocalNotify) LocalNotify.reschedule().catch(() => {});
       App.toast(`毎朝${e.target.value}ごろに届けます`);
     });
     document.addEventListener('hibilog:weather', () => { syncMorning(); renderMorning(); });

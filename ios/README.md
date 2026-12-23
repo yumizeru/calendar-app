@@ -41,7 +41,7 @@ Web のファイルを直したら、もう一度 `npm run sync` してくださ
 5. 無料の Apple ID だと、入れたアプリはおよそ 7 日で起動できなくなるので、そのときは Xcode から入れ直す
 6. App Store や TestFlight に出す場合は、有料の Apple Developer Program が必要
 
-このリポジトリでは、配布用の署名や証明書は設定していません。
+このリポジトリでは、配布用の署名や証明書は設定していません。App Store 提出までの残作業は `docs/app-store-release.md` を見てください。
 
 ## データの引き継ぎ
 

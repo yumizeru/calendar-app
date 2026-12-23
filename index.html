@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ひびログ">
   <!-- 更新するときは version.json と sw.js の VERSION も同じ番号にそろえる -->
-  <meta name="app-version" content="26">
+  <meta name="app-version" content="27">
   <title>ひびログ</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -200,6 +200,9 @@
             <button class="btn" id="logoutBtn">ログアウト</button>
           </div>
           <button class="btn small" type="button" id="changePw">パスワードを変更</button>
+          <h4 class="acc-sub danger-text">アカウントを削除</h4>
+          <p class="muted">クラウド上のアカウントと同期データを削除します。この操作は取り消せません。</p>
+          <button class="btn danger" type="button" id="deleteAccountBtn">アカウントを削除</button>
         </div>
         </div>
       </details>
@@ -358,6 +361,11 @@
         <div class="acc-body">
         <p class="muted">バージョン <b id="appVersion"></b>。新しい版が出ると、アプリを開いたときに自動で更新されます。</p>
         <button class="btn" id="checkUpdate">今すぐ更新を確認</button>
+        <p class="legal-links muted small">
+          <a href="privacy.html">プライバシーポリシー</a>
+          <span aria-hidden="true"> / </span>
+          <a href="support.html">サポート</a>
+        </p>
         </div>
       </details>
       </div>
@@ -549,6 +557,29 @@
     <p class="feed-ev-from" id="feedEvFrom"></p>
     <p class="muted small">ほかのカレンダーの予定なので、ここでは変更できません。変更は元のアプリ（iPhoneのカレンダーやGoogleカレンダー）でしてください。</p>
     <div class="row end"><button class="btn primary" type="button" id="feedEvClose">閉じる</button></div>
+  </dialog>
+
+  <dialog id="deleteAccountDialog">
+    <form method="dialog" id="deleteAccountForm" class="stack">
+      <h3>アカウントを削除しますか？</h3>
+      <p>削除すると、次のものがサーバーから消えます。</p>
+      <ul class="help-steps">
+        <li>ログイン用のアカウント（メールアドレス）</li>
+        <li>クラウドに保存した予定・習慣・ToDo・日記などの同期データ</li>
+        <li>クラウドのバックアップ、リマインダー、通知の登録、ウィジェットの合言葉</li>
+        <li>共有カレンダーへの参加。自分が作った共有カレンダーは、ほかのメンバーからも見えなくなります</li>
+      </ul>
+      <p>この端末に残っている予定などのデータは消えません。消したいときは「設定」→「データの管理」→「すべて削除」を使ってください。ほかの端末に残っているデータも、その端末側では自動では消えません。</p>
+      <p class="muted small">削除に失敗したときは、成功したようには表示しません。</p>
+      <label class="set-row toggle-row">
+        <span>内容を確認し、アカウントを削除します</span>
+        <input type="checkbox" class="switch" id="deleteAccountCheck">
+      </label>
+      <div class="row end">
+        <button class="btn" type="button" id="deleteAccountCancel">キャンセル</button>
+        <button class="btn danger" type="submit" id="deleteAccountConfirm" disabled>削除する</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="pwDialog">
