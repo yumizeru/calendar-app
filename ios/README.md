@@ -1,4 +1,4 @@
-# ひびログ iOS アプリ
+# Cairn iOS アプリ
 
 既存の Web アプリ（リポジトリ直下の HTML / JS / CSS）はそのまま残し、同じ画面とデータを iPhone アプリとして包んでいます。中身は Capacitor の WKWebView です。
 
@@ -7,6 +7,8 @@
 - macOS と Xcode 27 以降
 - Node.js 24 以降
 - 起動画面を作り直すときだけ Python の Pillow（`python3 -m pip install pillow`）
+
+ホーム画面の表示名は `Cairn` です。`capacitor.config.json` の `appName` と `Info.plist` の `CFBundleDisplayName` を同じ名前にしています。Bundle ID は `jp.hibilog.app` のままです。
 
 ホーム画面のアイコンは `ios/App/App/Assets.xcassets/AppIcon.appiconset/` にあります。通常表示は `cairn-icon-light.png`、ダークモードは `cairn-icon-dark.png` です。
 
