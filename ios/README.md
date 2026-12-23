@@ -6,7 +6,9 @@
 
 - macOS と Xcode 27 以降
 - Node.js 24 以降
-- アイコンを作り直すときだけ Python の Pillow（`python3 -m pip install pillow`）
+- 起動画面を作り直すときだけ Python の Pillow（`python3 -m pip install pillow`）
+
+ホーム画面のアイコンは `ios/App/App/Assets.xcassets/AppIcon.appiconset/` にあります。通常表示は `cairn-icon-light.png`、ダークモードは `cairn-icon-dark.png` です。
 
 Apple アカウントや署名の変更は、シミュレータで動かすだけなら不要です。
 
