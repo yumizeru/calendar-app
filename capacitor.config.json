@@ -1,0 +1,32 @@
+{
+  "appId": "jp.hibilog.app",
+  "appName": "Cairn",
+  "webDir": "www",
+  "backgroundColor": "#f6f7fb",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f6f7fb",
+    "preferredContentMode": "mobile",
+    "scrollEnabled": true,
+    "allowsLinkPreview": false
+  },
+  "server": {
+    "hostname": "localhost",
+    "iosScheme": "capacitor"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#4f7cff",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DEFAULT",
+      "backgroundColor": "#f6f7fb"
+    },
+    "Keyboard": {
+      "resize": "body",
+      "resizeOnFullScreen": true
+    }
+  }
+}
